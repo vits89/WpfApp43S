@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
 using AutoMapper;
 using CommunityToolkit.Mvvm.ComponentModel;
 using WpfApp43S.Models;
@@ -23,13 +24,11 @@ public partial class MainWindowViewModel(IRepository repository, IMapper mapper)
         get => field;
         set
         {
+            field?.ErrorsChanged -= OnSelectedStudentErrorsChanged;
+
             field = (StudentViewModel?)value?.Clone();
 
-            field?.ErrorsChanged += (_, _) =>
-            {
-                AddStudent.NotifyCanExecuteChanged();
-                EditStudent.NotifyCanExecuteChanged();
-            };
+            field?.ErrorsChanged += OnSelectedStudentErrorsChanged;
 
             OnPropertyChanged();
         }
@@ -44,5 +43,11 @@ public partial class MainWindowViewModel(IRepository repository, IMapper mapper)
 
             OnPropertyChanged();
         }
+    }
+
+    private void OnSelectedStudentErrorsChanged(object? sender, DataErrorsChangedEventArgs args)
+    {
+        AddStudent.NotifyCanExecuteChanged();
+        EditStudent.NotifyCanExecuteChanged();
     }
 }
